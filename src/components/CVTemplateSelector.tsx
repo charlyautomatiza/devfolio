@@ -67,7 +67,7 @@ export default function CVTemplateSelector({ onTemplateSelect, onClose }: CVTemp
             {templates.map((template) => (
               <Card 
                 key={template.id}
-                className={`cursor-pointer card-hover transition-all duration-300 ${
+                className={`cursor-pointer card-hover transition-colors duration-300 ${
                   selectedTemplate === template.id 
                     ? 'ring-2 ring-accent bg-accent/5' 
                     : 'hover:bg-muted/50'

@@ -78,7 +78,7 @@ export default function ThemeSelector({ onClose }: ThemeSelectorProps) {
                 return (
                   <Card
                     key={theme.id}
-                    className={`cursor-pointer transition-all duration-300 p-4 ${
+                    className={`cursor-pointer transition-colors duration-300 p-4 ${
                       isSelected 
                         ? 'ring-2 ring-accent bg-accent/5' 
                         : 'hover:bg-muted/50 border-border'

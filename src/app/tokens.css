@@ -1,0 +1,54 @@
+/* ─── Design Tokens ──────────────────────────────────────────── */
+:root {
+  /* Surfaces */
+  --background: #f8f8f7;
+  --foreground: #111110;
+  --card: #ffffff;
+  --card-hover: #fafaf9;
+  --muted: #f2f1ef;
+  --muted-foreground: #706f6c;
+
+  /* Borders */
+  --border: #e6e4e1;
+  --border-strong: #c9c7c4;
+
+  /* Brand accent — refined electric teal */
+  --accent: #0f766e;
+  --accent-hover: #115e59;
+  --accent-subtle: rgba(13, 148, 136, 0.08);
+  --accent-subtle-hover: rgba(13, 148, 136, 0.14);
+
+  --shadow-soft: rgba(0, 0, 0, 0.1);
+  --shadow-strong: rgba(0, 0, 0, 0.12);
+  --shadow-glow: rgba(13, 148, 136, 0.35);
+
+  /* Legacy compat */
+  --primary: #0d9488;
+  --gradient-start: #f8f8f7;
+  --gradient-end: #f2f1ef;
+}
+
+.dark {
+  --background: #0c0c0b;
+  --foreground: #eeede9;
+  --card: #161614;
+  --card-hover: #1d1d1b;
+  --muted: #1a1a18;
+  --muted-foreground: #8b8984;
+
+  --border: #252523;
+  --border-strong: #3a3a37;
+
+  --accent: #2dd4bf;
+  --accent-hover: #5eead4;
+  --accent-subtle: rgba(45, 212, 191, 0.08);
+  --accent-subtle-hover: rgba(45, 212, 191, 0.14);
+
+  --shadow-soft: rgba(0, 0, 0, 0.4);
+  --shadow-strong: rgba(0, 0, 0, 0.5);
+
+  --primary: #2dd4bf;
+  --gradient-start: #161614;
+  --gradient-end: #0c0c0b;
+}
+
