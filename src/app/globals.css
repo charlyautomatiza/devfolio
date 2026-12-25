@@ -1,59 +1,17 @@
+/* Hallmark · v2.0.0 · genre: editorial · theme: custom (warm neutral, teal, local Geist) · redesign: polish · existing portfolio, review fixes */
 @import 'tailwindcss/base';
 @import 'tailwindcss/components';
 @import 'tailwindcss/utilities';
-
-/* ─── Design Tokens ──────────────────────────────────────────── */
-:root {
-  /* Surfaces */
-  --background: #f8f8f7;
-  --foreground: #111110;
-  --card: #ffffff;
-  --card-hover: #fafaf9;
-  --muted: #f2f1ef;
-  --muted-foreground: #706f6c;
-
-  /* Borders */
-  --border: #e6e4e1;
-  --border-strong: #c9c7c4;
-
-  /* Brand accent — refined electric teal */
-  --accent: #0d9488;
-  --accent-hover: #0f766e;
-  --accent-subtle: rgba(13, 148, 136, 0.08);
-  --accent-subtle-hover: rgba(13, 148, 136, 0.14);
-
-  /* Legacy compat */
-  --primary: #0d9488;
-  --gradient-start: #f8f8f7;
-  --gradient-end: #f2f1ef;
-}
-
-.dark {
-  --background: #0c0c0b;
-  --foreground: #eeede9;
-  --card: #161614;
-  --card-hover: #1d1d1b;
-  --muted: #1a1a18;
-  --muted-foreground: #8b8984;
-
-  --border: #252523;
-  --border-strong: #3a3a37;
-
-  --accent: #2dd4bf;
-  --accent-hover: #14b8a6;
-  --accent-subtle: rgba(45, 212, 191, 0.08);
-  --accent-subtle-hover: rgba(45, 212, 191, 0.14);
-
-  --primary: #2dd4bf;
-  --gradient-start: #161614;
-  --gradient-end: #0c0c0b;
-}
 
 /* ─── Base ───────────────────────────────────────────────────── */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+html, body {
+  overflow-x: clip;
 }
 
 html {
@@ -63,15 +21,23 @@ html {
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: var(--font-geist), 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-geist, system-ui), -apple-system, sans-serif;
   transition: background-color 0.25s ease, color 0.25s ease;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* The fixed header is already offset by main’s pt-16. */
+.hero-section {
+  min-height: calc(100svh - 4rem);
+}
+
 /* ─── Typography Scale ───────────────────────────────────────── */
 .display-xl {
+  min-width: 0;
+  overflow-wrap: break-word;
+  text-wrap: balance;
   font-size: clamp(3rem, 8vw, 6rem);
   line-height: 1.05;
   letter-spacing: -0.03em;
@@ -79,6 +45,9 @@ body {
 }
 
 .display-lg {
+  min-width: 0;
+  overflow-wrap: break-word;
+  text-wrap: balance;
   font-size: clamp(2rem, 5vw, 3.5rem);
   line-height: 1.1;
   letter-spacing: -0.025em;
@@ -86,6 +55,9 @@ body {
 }
 
 .display-md {
+  min-width: 0;
+  overflow-wrap: break-word;
+  text-wrap: balance;
   font-size: clamp(1.5rem, 3vw, 2.25rem);
   line-height: 1.2;
   letter-spacing: -0.02em;
@@ -95,6 +67,7 @@ body {
 /* ─── Card Primitives ────────────────────────────────────────── */
 .card-base {
   background: var(--card);
+  color: var(--foreground);
   border: 1px solid var(--border);
   border-radius: 16px;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
@@ -102,35 +75,35 @@ body {
 
 .card-base:hover {
   border-color: var(--border-strong);
-  box-shadow: 0 8px 32px -8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 32px -8px var(--shadow-soft);
   transform: translateY(-2px);
 }
 
 .dark .card-base:hover {
-  box-shadow: 0 8px 32px -8px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 8px 32px -8px var(--shadow-soft);
 }
 
 /* ─── Legacy compat aliases ──────────────────────────────────── */
 .card-hover {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
 }
 
 .card-hover:hover {
   transform: translateY(-4px);
-  box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 16px 40px -8px var(--shadow-strong);
 }
 
 .dark .card-hover:hover {
-  box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 16px 40px -8px var(--shadow-strong);
 }
 
 .btn-glow {
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease, background-color 0.25s ease, color 0.25s ease;
 }
 
 .btn-glow:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(13, 148, 136, 0.35);
+  box-shadow: 0 4px 16px var(--shadow-glow);
 }
 
 /* ─── Bento Grid ─────────────────────────────────────────────── */
@@ -150,12 +123,12 @@ body {
 
 .bento-cell:hover {
   border-color: var(--border-strong);
-  box-shadow: 0 12px 40px -8px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 12px 40px -8px var(--shadow-strong);
   transform: translateY(-3px);
 }
 
 .dark .bento-cell:hover {
-  box-shadow: 0 12px 40px -8px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 12px 40px -8px var(--shadow-strong);
 }
 
 /* ─── Accent line decoration ─────────────────────────────────── */
@@ -165,8 +138,6 @@ body {
   gap: 8px;
   font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--accent);
 }
 
@@ -281,10 +252,35 @@ body {
 }
 
 /* ─── Focus ring ─────────────────────────────────────────────── */
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-  border-radius: 4px;
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  button:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+}
+
+/* Keep the page usable without decorative motion. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .card-hover:hover,
+  .card-base:hover,
+  .bento-cell:hover,
+  .btn-glow:hover {
+    transform: none;
+  }
 }
 
 /* ─── Scrollbar ──────────────────────────────────────────────── */

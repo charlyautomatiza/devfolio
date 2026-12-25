@@ -10,13 +10,15 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['var(--font-geist)', 'Inter', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-geist, system-ui)', '-apple-system', 'sans-serif'],
       },
       colors: {
         background: 'var(--background)',
         foreground: 'var(--foreground)',
         primary: 'var(--primary)',
+        ring: 'var(--accent)',
         accent: 'var(--accent)',
+        'accent-foreground': 'var(--background)',
         'accent-hover': 'var(--accent-hover)',
         'accent-subtle': 'var(--accent-subtle)',
         muted: 'var(--muted)',

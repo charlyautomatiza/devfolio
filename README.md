@@ -297,3 +297,7 @@ If you found this template helpful, please give it a ⭐ on GitHub!
 → Choose from 5 built-in themes via the theme selector
 
 **Remember: All changes are made in Markdown files. No coding required!** 🎉
+
+## Design audit
+
+See [DESIGN.md](DESIGN.md) for the pinned Hallmark development audit, design rules and render configuration.

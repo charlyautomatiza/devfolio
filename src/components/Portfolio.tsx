@@ -31,6 +31,7 @@ export default function Portfolio({
     rights_text: 'All rights reserved'
   }
 }: Readonly<PortfolioProps>) {
+  const portfolioRef = useRef<HTMLDivElement>(null)
   const [activeSection, setActiveSection] = useState('')
   const sectionRefs = useRef<{ [key: string]: React.RefObject<HTMLDivElement> }>({})
   const [mounted, setMounted] = useState(false)
@@ -79,29 +80,37 @@ export default function Portfolio({
   }, [isContactEnabled])
 
   useEffect(() => {
-    if (mounted) {
-      gsap.from('.header', { y: -60, opacity: 0, duration: 0.8, ease: 'power3.out' })
+    if (!mounted || !portfolioRef.current) return
 
-      gsap.utils.toArray<Element>('.gsap-reveal').forEach((el) => {
-        gsap.from(el, {
-          opacity: 0,
-          y: 32,
-          duration: 0.7,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 88%',
-            toggleActions: 'play none none none',
-          },
+    const context = gsap.context(() => {
+      const media = gsap.matchMedia()
+      media.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from('.header', { y: -60, opacity: 0, duration: 0.8, ease: 'power3.out' })
+
+        gsap.utils.toArray<Element>('.gsap-reveal').forEach((el) => {
+          gsap.from(el, {
+            opacity: 0,
+            y: 32,
+            duration: 0.7,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 88%',
+              toggleActions: 'play none none none',
+            },
+          })
         })
-      })
-    }
+      }, portfolioRef)
+      return () => media.revert()
+    }, portfolioRef)
+
+    return () => context.revert()
   }, [mounted])
 
   const scrollToSection = (section: string) => {
     const element = sectionRefs.current[section]?.current
     if (element) {
-      element.scrollIntoView({ behavior: 'smooth' })
+      element.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
       setMobileMenuOpen(false)
     } else {
       console.warn(`Section ${section} is not available`)
@@ -188,7 +197,7 @@ export default function Portfolio({
   if (isContactEnabled) navItems.push('contact')
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div ref={portfolioRef} className="min-h-screen bg-background text-foreground">
       {/* ─── Header ─────────────────────────────────────────── */}
       <header
         className="header fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-xl border-b border-border"
@@ -223,7 +232,7 @@ export default function Portfolio({
                 variant="ghost"
                 size="icon"
                 onClick={() => setThemeSelectorOpen(true)}
-                className="h-8 w-8 rounded-lg hover:bg-accent-subtle hover:text-accent transition-all duration-200"
+                className="h-8 w-8 rounded-lg hover:bg-accent-subtle hover:text-accent transition-colors duration-200"
                 aria-label="Change theme"
               >
                 <PaletteIcon className="h-4 w-4" />
@@ -233,7 +242,7 @@ export default function Portfolio({
               variant="ghost"
               size="icon"
               onClick={toggleMode}
-              className="h-8 w-8 rounded-lg hover:bg-accent-subtle hover:text-accent transition-all duration-200"
+              className="h-8 w-8 rounded-lg hover:bg-accent-subtle hover:text-accent transition-colors duration-200"
               aria-label="Toggle theme mode"
             >
               {theme === 'dark' ? <SunIcon className="h-4 w-4" /> : <MoonIcon className="h-4 w-4" />}
@@ -241,7 +250,7 @@ export default function Portfolio({
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 rounded-lg lg:hidden hover:bg-accent-subtle transition-all duration-200"
+              className="h-8 w-8 rounded-lg lg:hidden hover:bg-accent-subtle transition-colors duration-200"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label="Toggle navigation menu"
               aria-expanded={mobileMenuOpen}
@@ -277,7 +286,7 @@ export default function Portfolio({
             >
               <XIcon className="h-4 w-4" />
             </Button>
-            <p className="text-sm font-semibold text-muted-foreground mb-6 mt-2 uppercase tracking-widest">Navigation</p>
+            <p className="text-sm font-semibold text-muted-foreground mb-6 mt-2">Navigation</p>
             <ul className="space-y-1">
               {navItems.map((section) => (
                 <li key={section}>
@@ -299,7 +308,7 @@ export default function Portfolio({
         {/* ─── Hero ───────────────────────────────────────── */}
         <section
           ref={sectionRefs.current['home']}
-          className="relative min-h-screen flex flex-col justify-center px-5"
+          className="hero-section relative flex flex-col justify-center px-5"
           id="home"
         >
           {/* Subtle grid decoration */}
@@ -315,11 +324,11 @@ export default function Portfolio({
 
           <div className="max-w-6xl mx-auto w-full py-24 lg:py-32">
             <div className="max-w-4xl">
-              <p className="section-label mb-6 gsap-reveal">Available for opportunities</p>
-
               <h1 className="display-xl text-foreground mb-6 gsap-reveal" style={{ animationDelay: '0.1s' }}>
                 {personalInfo.name}
               </h1>
+
+              <p className="section-label mb-4 gsap-reveal">Available for opportunities</p>
 
               <p className="text-xl sm:text-2xl text-muted-foreground font-medium mb-4 gsap-reveal" style={{ animationDelay: '0.15s' }}>
                 {personalInfo.role}
@@ -334,14 +343,14 @@ export default function Portfolio({
 
               <div className="flex flex-wrap gap-3 gsap-reveal" style={{ animationDelay: '0.25s' }}>
                 <button
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-accent text-white font-semibold text-sm hover:bg-accent-hover btn-glow transition-all duration-200"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-accent text-accent-foreground font-semibold text-sm hover:bg-accent-hover btn-glow transition-colors duration-200"
                   onClick={() => scrollToSection('portfolio')}
                 >
                   View Portfolio
                   <ArrowDownIcon className="h-4 w-4" />
                 </button>
                 <button
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-card border border-border text-foreground font-semibold text-sm hover:border-border-strong hover:bg-card-hover transition-all duration-200"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-card border border-border text-foreground font-semibold text-sm hover:border-border-strong hover:bg-card-hover transition-colors duration-200"
                   onClick={handleCVDownloadClick}
                 >
                   <FileTextIcon className="h-4 w-4" />
@@ -356,7 +365,7 @@ export default function Portfolio({
                     href={socialLinks.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center h-9 w-9 rounded-lg border border-border text-muted-foreground hover:text-accent hover:border-accent transition-all duration-200"
+                    className="flex items-center justify-center h-9 w-9 rounded-lg border border-border text-muted-foreground hover:text-accent hover:border-accent transition-colors duration-200"
                     aria-label="GitHub"
                   >
                     <GithubIcon className="h-4 w-4" />
@@ -367,7 +376,7 @@ export default function Portfolio({
                     href={socialLinks.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center h-9 w-9 rounded-lg border border-border text-muted-foreground hover:text-accent hover:border-accent transition-all duration-200"
+                    className="flex items-center justify-center h-9 w-9 rounded-lg border border-border text-muted-foreground hover:text-accent hover:border-accent transition-colors duration-200"
                     aria-label="LinkedIn"
                   >
                     <LinkedinIcon className="h-4 w-4" />
@@ -376,7 +385,7 @@ export default function Portfolio({
                 {socialLinks.email && (
                   <a
                     href={`mailto:${socialLinks.email}`}
-                    className="flex items-center justify-center h-9 w-9 rounded-lg border border-border text-muted-foreground hover:text-accent hover:border-accent transition-all duration-200"
+                    className="flex items-center justify-center h-9 w-9 rounded-lg border border-border text-muted-foreground hover:text-accent hover:border-accent transition-colors duration-200"
                     aria-label="Email"
                   >
                     <MailIcon className="h-4 w-4" />
@@ -395,8 +404,8 @@ export default function Portfolio({
         >
           <div className="max-w-6xl mx-auto">
             <div className="mb-14 gsap-reveal">
-              <p className="section-label mb-3">Selected work</p>
               <h2 className="display-md text-foreground">Portfolio</h2>
+              <p className="section-label mt-3">Selected work</p>
             </div>
 
             {/* Bento grid */}
@@ -416,7 +425,7 @@ export default function Portfolio({
                       href={project.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-center h-8 w-8 rounded-lg bg-muted text-muted-foreground hover:bg-accent hover:text-white transition-all duration-200 opacity-0 group-hover:opacity-100"
+                      className="flex items-center justify-center h-8 w-8 rounded-lg bg-muted text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors duration-200 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
                       aria-label={`Open ${project.title}`}
                     >
                       <ExternalLinkIcon className="h-3.5 w-3.5" />
@@ -424,16 +433,16 @@ export default function Portfolio({
                   </div>
 
                   <div className="p-6 pt-4">
-                    <h3 className="text-base font-semibold text-foreground mb-2 group-hover:text-accent transition-colors duration-200">
+                    <h3 className="text-base font-semibold text-foreground mb-2 text-balance group-hover:text-accent transition-colors duration-200">
                       {project.title}
                     </h3>
-                    <p className="text-sm text-muted-foreground leading-relaxed">
+                    <p className="max-w-[56ch] text-sm text-muted-foreground leading-relaxed">
                       {project.description}
                     </p>
                   </div>
 
                   {/* Bottom accent bar */}
-                  <div className="h-1 w-0 group-hover:w-full bg-accent transition-all duration-500 ease-out" aria-hidden="true" />
+                  <div className="h-1 w-full origin-left scale-x-0 group-hover:scale-x-100 group-focus-within:scale-x-100 bg-accent transition-transform duration-500 ease-out" aria-hidden="true" />
                 </article>
               ))}
             </div>
@@ -448,14 +457,14 @@ export default function Portfolio({
         >
           <div className="max-w-6xl mx-auto">
             <div className="mb-14 gsap-reveal">
-              <p className="section-label mb-3">Background</p>
               <h2 className="display-md text-foreground">Curriculum Vitae</h2>
+              <p className="section-label mt-3">Background</p>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               {/* Experience — takes 2 columns */}
               <div className="lg:col-span-2 space-y-4 gsap-reveal">
-                <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-widest mb-6">Experience</h3>
+                <h3 className="text-sm font-semibold text-muted-foreground mb-6">Experience</h3>
                 <div className="space-y-8">
                   {cvData.experiences.map((exp, index) => (
                     <div key={index} className="timeline-item gsap-reveal" style={{ animationDelay: `${index * 0.05}s` }}>
@@ -466,7 +475,7 @@ export default function Portfolio({
                         </div>
                         <p className="text-xs text-muted-foreground whitespace-nowrap shrink-0 mt-0.5">{exp.period}</p>
                       </div>
-                      <p className="text-sm text-muted-foreground leading-relaxed">{exp.description}</p>
+                      <p className="max-w-[56ch] text-sm text-muted-foreground leading-relaxed">{exp.description}</p>
                     </div>
                   ))}
                 </div>
@@ -476,7 +485,7 @@ export default function Portfolio({
               <div className="space-y-10">
                 {/* Education */}
                 <div className="gsap-reveal">
-                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-widest mb-6">Education</h3>
+                  <h3 className="text-sm font-semibold text-muted-foreground mb-6">Education</h3>
                   <div className="space-y-6">
                     {cvData.education.map((edu, index) => (
                       <div key={index} className="timeline-item">
@@ -490,7 +499,7 @@ export default function Portfolio({
 
                 {/* Skills */}
                 <div className="gsap-reveal">
-                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-widest mb-6">Skills</h3>
+                  <h3 className="text-sm font-semibold text-muted-foreground mb-6">Skills</h3>
                   <div className="flex flex-wrap gap-2">
                     {cvData.skills.map((skill, index) => (
                       <span key={index} className="skill-badge">
@@ -504,7 +513,7 @@ export default function Portfolio({
                 <div className="gsap-reveal">
                   <button
                     onClick={handleCVDownloadClick}
-                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-accent text-white font-semibold text-sm hover:bg-accent-hover btn-glow transition-all duration-200"
+                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-accent text-accent-foreground font-semibold text-sm hover:bg-accent-hover btn-glow transition-colors duration-200"
                   >
                     <FileTextIcon className="h-4 w-4" />
                     Download Full CV
@@ -524,8 +533,8 @@ export default function Portfolio({
           >
             <div className="max-w-6xl mx-auto">
               <div className="mb-14 gsap-reveal">
-                <p className="section-label mb-3">Say hello</p>
                 <h2 className="display-md text-foreground">Get in Touch</h2>
+                <p className="section-label mt-3">Say hello</p>
               </div>
 
               <div className="max-w-xl gsap-reveal">
@@ -540,7 +549,7 @@ export default function Portfolio({
                         id="name"
                         name="name"
                         required
-                        className="w-full px-4 py-2.5 bg-background border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-accent text-foreground text-sm transition-all duration-200 placeholder:text-muted-foreground"
+                        className="w-full px-4 py-2.5 bg-background border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-accent text-foreground text-sm transition-colors duration-200 placeholder:text-muted-foreground"
                         placeholder="Your name"
                       />
                     </div>
@@ -553,7 +562,7 @@ export default function Portfolio({
                         id="email"
                         name="email"
                         required
-                        className="w-full px-4 py-2.5 bg-background border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-accent text-foreground text-sm transition-all duration-200 placeholder:text-muted-foreground"
+                        className="w-full px-4 py-2.5 bg-background border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-accent text-foreground text-sm transition-colors duration-200 placeholder:text-muted-foreground"
                         placeholder="you@example.com"
                       />
                     </div>
@@ -566,13 +575,13 @@ export default function Portfolio({
                         name="message"
                         rows={5}
                         required
-                        className="w-full px-4 py-2.5 bg-background border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-accent text-foreground text-sm transition-all duration-200 placeholder:text-muted-foreground resize-none"
+                        className="w-full px-4 py-2.5 bg-background border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-accent text-foreground text-sm transition-colors duration-200 placeholder:text-muted-foreground resize-none"
                         placeholder="Tell me about your project..."
                       />
                     </div>
                     <button
                       type="submit"
-                      className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-accent text-white font-semibold text-sm hover:bg-accent-hover btn-glow transition-all duration-200"
+                      className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-accent text-accent-foreground font-semibold text-sm hover:bg-accent-hover btn-glow transition-colors duration-200"
                     >
                       Send Message
                     </button>
@@ -620,7 +629,7 @@ export default function Portfolio({
                 href={socialLinks.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center h-8 w-8 rounded-lg border border-border text-muted-foreground hover:text-accent hover:border-accent transition-all duration-200"
+                className="flex items-center justify-center h-8 w-8 rounded-lg border border-border text-muted-foreground hover:text-accent hover:border-accent transition-colors duration-200"
                 aria-label="GitHub"
               >
                 <GithubIcon className="h-4 w-4" />
@@ -631,7 +640,7 @@ export default function Portfolio({
                 href={socialLinks.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center h-8 w-8 rounded-lg border border-border text-muted-foreground hover:text-accent hover:border-accent transition-all duration-200"
+                className="flex items-center justify-center h-8 w-8 rounded-lg border border-border text-muted-foreground hover:text-accent hover:border-accent transition-colors duration-200"
                 aria-label="LinkedIn"
               >
                 <LinkedinIcon className="h-4 w-4" />
@@ -640,7 +649,7 @@ export default function Portfolio({
             {socialLinks.email && (
               <a
                 href={`mailto:${socialLinks.email}`}
-                className="flex items-center justify-center h-8 w-8 rounded-lg border border-border text-muted-foreground hover:text-accent hover:border-accent transition-all duration-200"
+                className="flex items-center justify-center h-8 w-8 rounded-lg border border-border text-muted-foreground hover:text-accent hover:border-accent transition-colors duration-200"
                 aria-label="Email"
               >
                 <MailIcon className="h-4 w-4" />
@@ -649,7 +658,7 @@ export default function Portfolio({
             {cvPdfUrl && (
               <button
                 onClick={handleCVDownloadClick}
-                className="flex items-center justify-center h-8 w-8 rounded-lg border border-border text-muted-foreground hover:text-accent hover:border-accent transition-all duration-200"
+                className="flex items-center justify-center h-8 w-8 rounded-lg border border-border text-muted-foreground hover:text-accent hover:border-accent transition-colors duration-200"
                 aria-label="Download CV"
               >
                 <FileTextIcon className="h-4 w-4" />

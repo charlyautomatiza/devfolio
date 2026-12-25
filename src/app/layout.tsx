@@ -1,3 +1,4 @@
+import './tokens.css'
 import './globals.css'
 import localFont from 'next/font/local'
 import { ThemeProvider } from 'next-themes'

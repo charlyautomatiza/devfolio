@@ -6,7 +6,9 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "design:audit": "node scripts/hallmark-audit.mjs",
+    "test:review": "node scripts/review-smoke.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.2",
